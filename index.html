@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKZ Werktools Kookboek — Invulbare Prompts</title>
+<style>
+  :root {
+    --bg: #f6f2e9;
+    --card: #ffffff;
+    --ink: #161b22;
+    --mut: #525866;
+    --line: #d6cfc2;
+    --acc: #4f46e5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 16px 48px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "DM Sans", "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    background: var(--ink);
+    color: #fff;
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-bottom: 6px;
+  }
+  h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--mut); font-size: 14px; }
+
+  .vars {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--ink);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .vars h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mut); }
+  .vgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+  input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14px;
+    background: #faf8f4;
+  }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .tab {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .recipe {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--c, var(--acc));
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 18px;
+    display: none;
+  }
+  .recipe.active { display: block; }
+  .r-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--c, var(--acc));
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .recipe h3 { margin: 0 0 4px; font-size: 20px; }
+  .recipe .desc { margin: 0 0 12px; color: var(--mut); font-size: 14px; }
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #141820;
+    color: #e9edf4;
+    font: 13px/1.48 ui-monospace, SFMono-Regular, Menlo, monospace;
+    resize: vertical;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    align-items: center;
+  }
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 15px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    background: var(--c, var(--acc));
+    color: #fff;
+  }
+  .btn.sec { background: #eae5da; color: var(--ink); }
+  .status { font-size: 13px; font-weight: 700; color: #15803d; }
+  .note { font-size: 12.5px; color: var(--mut); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="kicker">M&amp;M · SKZ WERKTOOLS KOOKBOEK</span>
+    <h1>Kopieer &amp; Vul Je Eigen SketchUp-Prompt In</h1>
+    <p>Pas hieronder jouw projectgegevens aan; de prompt werkt automatisch bij en is met één klik klaar voor Antigravity, Claude of Gemini (met SketchUp Ruby/AGYBridge).</p>
+  </header>
+
+  <section class="vars">
+    <h2>1. Jouw eigen project-ingrediënten (optioneel aanpassen)</h2>
+    <div class="vgrid">
+      <div>
+        <label for="v_proj">Project- / gebouwnaam</label>
+        <input id="v_proj" value="Mijn Transformatiegebouw">
+      </div>
+      <div>
+        <label for="v_grid">Stramienmaat (X × Y in m)</label>
+        <input id="v_grid" value="6,60 × 6,63 m">
+      </div>
+      <div>
+        <label for="v_peil">Bouwlagen / peilen (m)</label>
+        <input id="v_peil" value="BG=0.00, V01=4.00, V02=7.80, V03=11.60, V04=15.40">
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="recipes"></div>
+</div>
+
+<script>
+const RECIPES = [
+  {
+    id: "01",
+    color: "#2e7d4f",
+    tag: "RECEPT 01 · BOMEN & LICHTKEGELS",
+    title: "Bomen & 45° Zonlichtkegels",
+    desc: "Boombakken plaatsen, groei over 0–30 jaar simuleren en zonlichtkegels koppelen aan sloop-/daglichtimpact.",
+    tpl: (v) => `Bouw een interactieve SketchUp-extension \`Bomen\` (Ruby + HtmlDialog) voor project "${v.proj}" (stramien ${v.grid}, peilen: ${v.peil}).
+Vereisten:
+1. Presets per boomsoort met start- en max hoogte, kroongroei per jaar, clearance, aanbevolen boombak L×B×H (m) en gewicht in kN/m².
+2. Interactieve SketchUp PlaceTool (klik op dek/maaiveld) en MoveZTool (verslepen langs bouwlagen).
+3. Genereer per boom een 45° afgeknotte zonlichtkegel gericht op echte Noordhoek en koppel die aan de Ingreep-analyse (m² vloer/gevel en rode/oranje kolom-alerts).`
+  },
+  {
+    id: "02",
+    color: "#c23a22",
+    tag: "RECEPT 02 · VOLUME- & MASSASNIJDER",
+    title: "De Massasnijder & Axo Snijbox",
+    desc: "Niet-destructief zagen met live BVO-berekening, kolom-alerts (rood/oranje) en stippellijn-wegsnede.",
+    tpl: (v) => `Bouw in SketchUp een gecombineerde Ingreep- & Snijvlak-extension (Ruby + HtmlDialog) voor project "${v.proj}" (stramien ${v.grid}, peilen: ${v.peil}).
+Vereisten:
+1. Gebruik een snelle 16×16 ray-parity MeshVolume test + ModelObserver (onTransactionCommit) op willekeurige sloopvolumes of 1-klik Morph-Voids.
+2. Toon in een live dashboard: m² vervallen BVO per bouwlaag, gevel-m² en constructieve alerts (dragende kolommen rood, niet-dragende oranje) met click-to-zoom.
+3. Voeg een niet-destructieve Preview-uitsnede én een Zigzag/Axo-Snijbox toe die automatisch weggehaalde vloeren, wanden en daken als stippellijn projecteert.`
+  },
+  {
+    id: "03",
+    color: "#4f46e5",
+    tag: "RECEPT 03 · FUNCTIE-COÖRDINATOR",
+    title: "De 3D Functie-coördinator",
+    desc: "Programma van Eisen verdelen over stramien-voxels met versleepbare ankers, beuk-kwast en daktuinen.",
+    tpl: (v) => `Bouw een interactieve Functiezone-Configurator (zones.rb + dark-mode HtmlDialog) voor project "${v.proj}" (stramien ${v.grid}, peilen: ${v.peil}).
+Vereisten:
+1. Verdeel elke bouwlaag langs het stramien (${v.grid}) afgeknipt op de echte gevelcontouren in lichte voxels (zones_raw.json).
+2. Bouw een interactief configuratiescherm met m²-sliders per functie, meerdere versleepbare 2D/3D zwaartepunt-ankers per functie, een handmatige 'kwast' en daktuin-koppeling.
+3. Push elke schuif- of kwastactie live via window.sketchup naar gekleurde 3D-tags (08_Zone_1..N) in SketchUp.`
+  },
+  {
+    id: "04",
+    color: "#0369a1",
+    tag: "RECEPT 04 · GEVEL- & PROUVÉ-TREKKER",
+    title: "Modulaire Geveltools, Pipet & Ritmisch Schalen",
+    desc: "Punt-naar-punt vliesgevels, 45° Prouvé-vouwgevels, hoek-snap en Archicad Pipet/Inject zonder vervorming.",
+    tpl: (v) => `Bouw modulaire geveltools (Ruby) voor project "${v.proj}" (stramien ${v.grid}).
+Vereisten:
+1. Punt-naar-punt DrawTools voor vliesgevels (bovenkant-vloer snap, pijl omlaag = vanaf plafond) en hybride 45° vouwgevels met verzonken raamstijl.
+2. Automatische magnetische hoekovergang + losse deur-invoegtool + 'Hoek verbinden'.
+3. Archicad-stijl Pipet & Inject (eigenschappen opzuigen en injecteren op gevels of vierkante ↔ ronde kolommen) én ScaleWatch: na SketchUp Scale (S) herbouwt het traveeritme automatisch zonder dat profielen uitrekken.`
+  },
+  {
+    id: "05",
+    color: "#b45309",
+    tag: "RECEPT 05 · TRAPTrekker & BALUSTRADE",
+    title: "Parametrische Traptrekker & Glasbalustrade",
+    desc: "Twee vloeren verbinden met vaste optrede (~0,19 m), zelfschalend rustbordes en hellende split-balustrade.",
+    tpl: (v) => `Bouw parametrische Trap- en Balustradetools (Ruby) voor project "${v.proj}" (peilen: ${v.peil}).
+Vereisten:
+1. TrapTool (2-kliks lijn of 3-punts vlak) dat 2 vloeren verbindt met vaste optrede (~0,19 m), instelbare breedte (B) en automatisch rustbordes halverwege (1,00–2,00 m), aanpasbaar per rechtsklik of Scale (S).
+2. BalustradeTool (22 mm glas, 18 mm verticale split om ~1,50 m, doorlopende bovenrail) dat automatisch hellingen volgt (|dz| ≥ 5 cm) en ritmisch meeschaalt.`
+  },
+  {
+    id: "06",
+    color: "#15803d",
+    tag: "RECEPT 06 · DAKTUIN- & STRAMIEN-REKKER",
+    title: "Daktuin-, Plaat-rekker & Story Manager",
+    desc: "Vloeren/daken stramienvast rekken, vides snijden, lichtgewicht daktuinen intekenen en verdiepingen beheren.",
+    tpl: (v) => `Bouw een Plaat-rekker, Daktuin-tekenaar en Story Manager (Ruby + HtmlDialog) voor project "${v.proj}" (stramien ${v.grid}, peilen: ${v.peil}).
+Vereisten:
+1. PlaatRekTool: rek vloer-/dakranden orthogonaal langs het stramien, snijd rechthoekige/ronde vides en voeg losse platen naadloos samen.
+2. DaktuinDrawTool: teken lichtgewicht groene daken/miniparken (sedum, plantenbakken, bankjes, looppad) met snap op dakranden en 90°-draaioptie.
+3. ArchiCAD-style Story Manager met verdieping-views, Trace Reference (boven/onder) en kopiëren tussen bouwlagen.`
+  }
+];
+
+let activeId = (new URLSearchParams(location.search).get("r") || (location.hash || "").replace("#recept-", "") || "02").padStart(2, "0");
+if (!RECIPES.some(r => r.id === activeId)) activeId = "02";
+
+function vars() {
+  return {
+    proj: document.getElementById("v_proj").value || "Mijn Project",
+    grid: document.getElementById("v_grid").value || "6,60 × 6,63 m",
+    peil: document.getElementById("v_peil").value || "BG=0.00, V01=4.00"
+  };
+}
+
+function renderAll() {
+  const tabsEl = document.getElementById("tabs");
+  const recEl = document.getElementById("recipes");
+  tabsEl.innerHTML = "";
+  recEl.innerHTML = "";
+  const v = vars();
+
+  RECIPES.forEach(r => {
+    const t = document.createElement("button");
+    t.className = "tab" + (r.id === activeId ? " active" : "");
+    t.textContent = "#" + r.id + " " + r.title.split("&")[0].trim();
+    t.onclick = () => { activeId = r.id; history.replaceState(null, "", "?r=" + r.id); renderAll(); };
+    tabsEl.appendChild(t);
+
+    const card = document.createElement("section");
+    card.className = "recipe" + (r.id === activeId ? " active" : "");
+    card.style.setProperty("--c", r.color);
+    const txt = r.tpl(v);
+    card.innerHTML = `
+      <span class="r-tag">${r.tag}</span>
+      <h3>${r.title}</h3>
+      <p class="desc">${r.desc}</p>
+      <textarea id="ta_${r.id}">${txt}</textarea>
+      <div class="actions">
+        <button class="btn" onclick="copyPrompt('${r.id}')">Kopieer ingevulde prompt</button>
+        <button class="btn sec" onclick="downloadTxt('${r.id}')">Download .txt</button>
+        <span class="status" id="st_${r.id}"></span>
+      </div>
+      <p class="note">Plak deze prompt in Antigravity, Claude of Gemini met toegang tot je SketchUp-workspace / Ruby Plugins-map.</p>
+    `;
+    recEl.appendChild(card);
+  });
+}
+
+window.copyPrompt = function(id) {
+  const ta = document.getElementById("ta_" + id);
+  ta.select();
+  navigator.clipboard?.writeText(ta.value).then(() => {
+    document.getElementById("st_" + id).textContent = "Gekopieerd! Plak direct in je AI-chat.";
+  }).catch(() => {
+    document.execCommand("copy");
+    document.getElementById("st_" + id).textContent = "Geselecteerd / gekopieerd!";
+  });
+};
+
+window.downloadTxt = function(id) {
+  const ta = document.getElementById("ta_" + id);
+  const blob = new Blob([ta.value], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "SKZ_Werktool_Recept_" + id + ".txt";
+  a.click();
+};
+
+["v_proj", "v_grid", "v_peil"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    const curTa = document.getElementById("ta_" + activeId);
+    const r = RECIPES.find(x => x.id === activeId);
+    if (curTa && r) curTa.value = r.tpl(vars());
+  });
+});
+
+renderAll();
+</script>
+</body>
+</html>
